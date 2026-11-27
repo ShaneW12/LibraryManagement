@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}LibraryHub | Home{% endblock %}
+
+{% block content %}
+
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="eyebrow">
+            READ. LEARN. DISCOVER.
+        </span>
+
+        <h1>
+            Your Next Chapter Starts Here.
+        </h1>
+
+        <p>
+            Discover new books, explore our collection,
+            and manage your library experience in one place.
+        </p>
+
+        <a href="{% url 'book_list' %}"
+           class="btn">
+
+            Explore Catalog
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Library Statistics -->
+
+<section class="library-stats">
+
+    <div class="stat-item">
+
+        <h2>{{ total_books }}</h2>
+
+        <p>Book Titles</p>
+
+    </div>
+
+    <div class="stat-item">
+
+        <h2>{{ available_copies }}</h2>
+
+        <p>Available Copies</p>
+
+    </div>
+
+    <div class="stat-item">
+
+        <h2>{{ total_categories }}</h2>
+
+        <p>Categories</p>
+
+    </div>
+
+</section>
+
+
+<!-- Featured Books -->
+
+<section class="section-container">
+
+    <div class="section-heading">
+
+        <div>
+
+            <span class="eyebrow">
+                DISCOVER SOMETHING NEW
+            </span>
+
+            <h2>Explore Our Collection</h2>
+
+        </div>
+
+        <a href="{% url 'book_list' %}"
+           class="text-link">
+
+            View All Books &rarr;
+
+        </a>
+
+    </div>
+
+
+    <div class="book-grid">
+
+        {% for book in featured_books %}
+
+            <article class="book-card">
+
+                {% if book.cover_image %}
+
+                    <img src="{{ book.cover_image }}"
+                         alt="{{ book.title }}"
+                         class="book-cover">
+
+                {% else %}
+
+                    <div class="cover-placeholder">
+
+                        {{ book.title }}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="book-info">
+
+                    <span class="book-category">
+                        {{ book.category.name }}
+                    </span>
+
+                    <h3>{{ book.title }}</h3>
+
+                    <p class="book-author">
+
+                        {% for author in book.authors.all %}
+
+                            {{ author }}
+
+                            {% if not forloop.last %}, {% endif %}
+
+                        {% endfor %}
+
+                    </p>
+
+                    {% if book.is_available %}
+
+                        <span class="availability available">
+
+                            {{ book.available_copies }}
+                            copies available
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="availability unavailable">
+
+                            Currently unavailable
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <p>No books have been added yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{% endblock %}
