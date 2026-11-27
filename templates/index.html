@@ -121,7 +121,11 @@
                         {{ book.category.name }}
                     </span>
 
-                    <h3>{{ book.title }}</h3>
+                    <h3>
+    <a href="{% url 'book_detail' book.id %}">
+        {{ book.title }}
+    </a>
+</h3>
 
                     <p class="book-author">
 

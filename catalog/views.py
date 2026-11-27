@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.db.models import Count, Q
 
 from .models import Book, BookCopy, Category
+from django.shortcuts import render, get_object_or_404
 
 
 def home(request):
@@ -62,5 +63,23 @@ def book_list(request):
     return render(
         request,
         "catalog/book_list.html",
+        context
+    )
+def book_detail(request, book_id):
+
+    book = get_object_or_404(
+        Book.objects
+        .select_related("category")
+        .prefetch_related("authors"),
+        pk=book_id
+    )
+
+    context = {
+        "book": book,
+    }
+
+    return render(
+        request,
+        "catalog/book_detail.html",
         context
     )

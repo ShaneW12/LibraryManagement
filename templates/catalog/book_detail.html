@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} | LibraryHub{% endblock %}
+
+{% block content %}
+
+<section class="section-container">
+
+    <div class="breadcrumb">
+
+        <a href="{% url 'home' %}">Home</a>
+
+        /
+
+        <a href="{% url 'book_list' %}">Catalog</a>
+
+        /
+
+        {{ book.title }}
+
+    </div>
+
+
+    <div class="book-detail">
+
+        <!-- Book Cover -->
+
+        <div class="detail-image">
+
+            {% if book.cover_image %}
+
+                <img src="{{ book.cover_image }}"
+                     alt="{{ book.title }}">
+
+            {% else %}
+
+                <div class="cover-placeholder">
+
+                    {{ book.title }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Book Information -->
+
+        <div class="detail-info">
+
+            <span class="eyebrow">
+
+                {{ book.category.name }}
+
+            </span>
+
+            <h1>{{ book.title }}</h1>
+
+            <p class="detail-author">
+
+                By
+
+                {% for author in book.authors.all %}
+
+                    {{ author }}
+
+                    {% if not forloop.last %}, {% endif %}
+
+                {% endfor %}
+
+            </p>
+
+
+            {% if book.is_available %}
+
+                <span class="availability available">
+
+                    {{ book.available_copies }} copies available
+
+                </span>
+
+            {% else %}
+
+                <span class="availability unavailable">
+
+                    Currently unavailable
+
+                </span>
+
+            {% endif %}
+
+
+            <div class="detail-description">
+
+                <h2>About This Book</h2>
+
+                <p>
+                    {{ book.description|default:"No description available." }}
+                </p>
+
+            </div>
+
+
+            <div class="book-metadata">
+
+                <p>
+                    <strong>ISBN:</strong>
+                    {{ book.isbn }}
+                </p>
+
+                <p>
+                    <strong>Publisher:</strong>
+                    {{ book.publisher|default:"Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Publication Date:</strong>
+                    {{ book.publication_date|date:"F j, Y"|default:"Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ book.category.name }}
+                </p>
+
+                <p>
+                    <strong>Total Copies:</strong>
+                    {{ book.total_copies }}
+                </p>
+
+                <p>
+                    <strong>Available Copies:</strong>
+                    {{ book.available_copies }}
+                </p>
+
+            </div>
+
+
+            <div class="detail-actions">
+
+                <button class="btn" disabled>
+
+                    Check Out Book — Coming Soon
+
+                </button>
+
+                <button class="btn-outline" disabled>
+
+                    Add to Favorites — Coming Soon
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
