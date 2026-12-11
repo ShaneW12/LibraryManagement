@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Borrowing | LibraryHub{% endblock %}
+
+{% block content %}
+
+<section class="section-container">
+
+    {% if user.is_employee %}
+
+        <h1>Circulation Management</h1>
+        <p>Manage library checkouts and returns.</p>
+
+        <div class="checkout-card">
+
+            <h2>Check Out a Book</h2>
+
+            <form method="POST" class="auth-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn">
+                    Check Out Book
+                </button>
+
+            </form>
+
+        </div>
+
+        <h2>All Library Loans</h2>
+
+    {% else %}
+
+        <h1>My Borrowing History</h1>
+
+        <p>View your borrowed books, due dates and returns.</p>
+
+    {% endif %}
+
+    <div class="loan-table-container">
+
+        <table class="loan-table">
+
+            <thead>
+                <tr>
+                    <th>Book</th>
+
+                    {% if user.is_employee %}
+                        <th>Member</th>
+                    {% endif %}
+
+                    <th>Barcode</th>
+                    <th>Checkout Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+
+                    {% if user.is_employee %}
+                        <th>Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for loan in loans %}
+
+                    <tr>
+
+                        <td>{{ loan.book_copy.book.title }}</td>
+
+                        {% if user.is_employee %}
+                            <td>{{ loan.member.username }}</td>
+                        {% endif %}
+
+                        <td>{{ loan.book_copy.barcode }}</td>
+
+                        <td>{{ loan.checkout_date|date:"M d, Y" }}</td>
+
+                        <td>{{ loan.due_date|date:"M d, Y" }}</td>
+
+                        <td>
+                            <span class="loan-status {{ loan.status|lower }}">
+                                {{ loan.status }}
+                            </span>
+                        </td>
+
+                        {% if user.is_employee %}
+
+                            <td>
+
+                                {% if not loan.returned_at %}
+
+                                    <form method="POST"
+                                          action="{% url 'circulation:return_book' loan.id %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="btn-outline">
+                                            Return Book
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    Completed
+
+                                {% endif %}
+
+                            </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            No borrowing records yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

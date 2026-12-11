@@ -1,34 +1,20 @@
-from django.contrib import admin
 
-from .models import (
-    Category,
-    Author,
-    Book,
-    BookAuthor,
-    BookCopy
-)
+from django.contrib import admin
+from .models import Category, Author, Book, BookAuthor, BookCopy
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
 
-    list_display = ("id", "name")
+    list_display = ("name", "description")
     search_fields = ("name",)
 
 
 @admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
 
-    list_display = (
-        "id",
-        "first_name",
-        "last_name"
-    )
-
-    search_fields = (
-        "first_name",
-        "last_name"
-    )
+    list_display = ("first_name", "last_name")
+    search_fields = ("first_name", "last_name")
 
 
 class BookAuthorInline(admin.TabularInline):
@@ -37,52 +23,49 @@ class BookAuthorInline(admin.TabularInline):
     extra = 1
 
 
-class BookCopyInline(admin.TabularInline):
-
-    model = BookCopy
-    extra = 1
-
-
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
 
     list_display = (
-        "id",
         "title",
         "isbn",
         "category",
+        "publisher",
         "total_copies",
-        "available_copies"
+        "available_copies",
     )
 
-    search_fields = (
-        "title",
-        "isbn"
-    )
+    search_fields = ("title", "isbn", "publisher")
 
     list_filter = ("category",)
 
-    inlines = [
-        BookAuthorInline,
-        BookCopyInline
-    ]
+    readonly_fields = ("date_added",)
+
+    inlines = [BookAuthorInline]
 
 
 @admin.register(BookCopy)
 class BookCopyAdmin(admin.ModelAdmin):
 
     list_display = (
-        "id",
-        "book",
         "barcode",
+        "book",
         "status",
-        "shelf_location"
+        "shelf_location",
+        "date_added",
     )
-
-    list_filter = ("status",)
 
     search_fields = (
         "barcode",
         "book__title",
-        "shelf_location"
+        "shelf_location",
     )
+
+    list_filter = (
+        "status",
+        "book__category",
+    )
+
+    readonly_fields = ("date_added", "status")
+
+    autocomplete_fields = ("book",)

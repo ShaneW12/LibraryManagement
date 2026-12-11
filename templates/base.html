@@ -53,11 +53,33 @@
             </a>
 
         {% endif %}
-        
+
         {% if user.is_member %}
 
     <a href="{% url 'favorites:favorite_list' %}">
         My Favorites
+    </a>
+
+{% endif %}
+
+{% if user.is_employee %}
+
+    <a href="{% url 'dashboard:dashboard_home' %}">
+        Dashboard
+    </a>
+
+{% endif %}
+
+{% if user.is_employee %}
+
+    <a href="{% url 'circulation:loan_list' %}">
+        Circulation
+    </a>
+
+{% elif user.is_member %}
+
+    <a href="{% url 'circulation:loan_list' %}">
+        My Borrowed Books
     </a>
 
 {% endif %}
@@ -100,13 +122,41 @@
 
     <!-- Page Content -->
 
-    <main>
+    
+<main>
 
-        {% block content %}
+    {% if messages %}
 
-        {% endblock %}
+        <div class="message-container">
 
-    </main>
+            {% for message in messages %}
+
+                <div class="alert-message {{ message.tags }}">
+
+                    <span>{{ message }}</span>
+
+                    <button type="button"
+                            aria-label="Dismiss notification"
+                            onclick="this.parentElement.remove()">
+
+                        &times;
+
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    {% block content %}
+
+    {% endblock %}
+
+</main>
+
 
 
     <!-- Footer -->

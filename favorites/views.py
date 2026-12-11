@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 
 from catalog.models import Book
 from .models import Favorite
+from django.contrib import messages
 
 
 @login_required
@@ -24,6 +25,7 @@ def favorite_list(request):
     )
 
 
+
 @login_required
 @require_POST
 def add_favorite(request, book_id):
@@ -33,12 +35,25 @@ def add_favorite(request, book_id):
 
     book = get_object_or_404(Book, pk=book_id)
 
-    Favorite.objects.get_or_create(
+    favorite, created = Favorite.objects.get_or_create(
         user=request.user,
         book=book
     )
 
+    if created:
+        messages.success(
+            request,
+            f"{book.title} was added to your favorites."
+        )
+    else:
+        messages.info(
+            request,
+            "This book is already in your favorites."
+        )
+
     return redirect("favorites:favorite_list")
+
+
 
 
 @login_required
@@ -48,9 +63,15 @@ def remove_favorite(request, book_id):
     if not request.user.is_member:
         raise PermissionDenied
 
-    Favorite.objects.filter(
+    deleted, _ = Favorite.objects.filter(
         user=request.user,
         book_id=book_id
     ).delete()
+
+    if deleted:
+        messages.success(
+            request,
+            "Book removed from your favorites."
+        )
 
     return redirect("favorites:favorite_list")

@@ -1,0 +1,320 @@
+
+{% extends "base.html" %}
+
+{% block title %}Management Dashboard | LibraryHub{% endblock %}
+
+{% block content %}
+
+<section class="section-container management-dashboard">
+
+    <div class="dashboard-heading">
+
+        <div>
+            <h1>Management Dashboard</h1>
+            <p>Monitor library operations and performance.</p>
+        </div>
+
+        <a href="{% url 'circulation:loan_list' %}" class="btn">
+            Manage Circulation
+        </a>
+
+    </div>
+
+    <!-- Key Performance Indicators -->
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <p>Book Titles</p>
+            <h2>{{ total_books }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Physical Copies</p>
+            <h2>{{ total_copies }}</h2>
+        </div>
+
+        <div class="stat-card stat-success">
+            <p>Available Copies</p>
+            <h2>{{ available_copies }}</h2>
+        </div>
+
+        <div class="stat-card stat-warning">
+            <p>Active Loans</p>
+            <h2>{{ active_loans }}</h2>
+        </div>
+
+        <div class="stat-card stat-danger">
+            <p>Overdue Loans</p>
+            <h2>{{ overdue_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Registered Members</p>
+            <h2>{{ total_members }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Loans</p>
+            <h2>{{ total_loans }}</h2>
+        </div>
+
+        <div class="stat-card stat-success">
+            <p>Completed Loans</p>
+            <h2>{{ completed_loans }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Saved Favorites</p>
+            <h2>{{ total_favorites }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Employees</p>
+            <h2>{{ total_employees }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Management Reports -->
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-panel">
+
+            <h2>Inventory Overview</h2>
+
+            <div class="report-row">
+                <span>Available</span>
+                <strong>{{ available_copies }}</strong>
+            </div>
+
+            <div class="report-row">
+                <span>Borrowed</span>
+                <strong>{{ borrowed_copies }}</strong>
+            </div>
+
+            <div class="report-row">
+                <span>Maintenance</span>
+                <strong>{{ maintenance_copies }}</strong>
+            </div>
+
+            <div class="report-row">
+                <span>Lost</span>
+                <strong>{{ lost_copies }}</strong>
+            </div>
+
+            <div class="inventory-rate">
+
+                <p>Availability Rate: {{ availability_rate }}%</p>
+
+                <progress value="{{ availability_rate }}"
+                          max="100">
+                </progress>
+
+                <p>Borrowing Utilization: {{ utilization_rate }}%</p>
+
+                <progress value="{{ utilization_rate }}"
+                          max="100">
+                </progress>
+
+            </div>
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <h2>Most Borrowed Books</h2>
+
+            {% for book in popular_books %}
+
+                <div class="report-row">
+
+                    <span>
+                        {{ forloop.counter }}. {{ book.title }}
+                    </span>
+
+                    <strong>{{ book.loan_count }} loans</strong>
+
+                </div>
+
+            {% empty %}
+
+                <p>No borrowing data yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <h2>Most Favorited Books</h2>
+
+            {% for book in favorite_books %}
+
+                <div class="report-row">
+
+                    <span>{{ book.title }}</span>
+
+                    <strong>{{ book.favorite_count }}</strong>
+
+                </div>
+
+            {% empty %}
+
+                <p>No favorites recorded yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <h2>Books by Category</h2>
+
+            {% for category in categories %}
+
+                <div class="report-row">
+
+                    <span>{{ category.name }}</span>
+
+                    <strong>{{ category.book_count }}</strong>
+
+                </div>
+
+            {% empty %}
+
+                <p>No categories recorded.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Overdue Report -->
+
+    <div class="dashboard-panel dashboard-wide">
+
+        <h2>Overdue Books</h2>
+
+        <p>Outstanding loans requiring employee attention.</p>
+
+        <div class="loan-table-container">
+
+            <table class="loan-table">
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for loan in overdue_loans %}
+
+                        <tr>
+
+                            <td>{{ loan.book_copy.book.title }}</td>
+
+                            <td>{{ loan.member.username }}</td>
+
+                            <td>{{ loan.due_date|date:"M d, Y" }}</td>
+
+                            <td>
+                                <span class="loan-status overdue">
+                                    Overdue
+                                </span>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                No overdue books.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Transactions -->
+
+    <div class="dashboard-panel dashboard-wide">
+
+        <h2>Recent Borrowing Activity</h2>
+
+        <div class="loan-table-container">
+
+            <table class="loan-table">
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Checkout Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for loan in recent_loans %}
+
+                        <tr>
+
+                            <td>{{ loan.book_copy.book.title }}</td>
+
+                            <td>{{ loan.member.username }}</td>
+
+                            <td>
+                                {{ loan.checkout_date|date:"M d, Y" }}
+                            </td>
+
+                            <td>{{ loan.due_date|date:"M d, Y" }}</td>
+
+                            <td>
+
+                                <span class="loan-status {{ loan.status|lower }}">
+                                    {{ loan.status }}
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5">
+                                No borrowing activity yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
