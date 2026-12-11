@@ -145,12 +145,33 @@
 
                 </button>
 
-                <button class="btn-outline" disabled>
+                {% if user.is_authenticated %}
 
-                    Add to Favorites — Coming Soon
+    {% if user.is_member %}
 
-                </button>
+        <form method="POST"
+              action="{% url 'favorites:add_favorite' book.id %}">
 
+            {% csrf_token %}
+
+            <button type="submit" class="btn-outline">
+                Add to Favorites
+            </button>
+
+        </form>
+
+    {% endif %}
+
+{% else %}
+
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}"
+       class="btn-outline">
+
+        Log in to Add Favorites
+
+    </a>
+
+{% endif %}
             </div>
 
         </div>

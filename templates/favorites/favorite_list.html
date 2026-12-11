@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}My Favorites | LibraryHub{% endblock %}
+
+{% block content %}
+
+<section class="section-container">
+
+    <h1>My Favorites</h1>
+
+    <p>Keep track of the books you want to read.</p>
+
+    <div class="favorites-grid">
+
+        {% for favorite in favorites %}
+
+            <div class="favorite-card">
+
+                {% if favorite.book.cover_image %}
+
+                    <img src="{{ favorite.book.cover_image }}"
+                         alt="{{ favorite.book.title }}">
+
+                {% endif %}
+
+                <h2>{{ favorite.book.title }}</h2>
+
+                <p>{{ favorite.book.category.name }}</p>
+
+                {% if favorite.book.is_available %}
+
+                    <p class="favorite-available">
+                        Available
+                    </p>
+
+                {% else %}
+
+                    <p class="favorite-unavailable">
+                        Currently unavailable
+                    </p>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'favorites:remove_favorite' favorite.book.id %}">
+
+                    {% csrf_token %}
+
+                    <button class="btn-outline" type="submit">
+                        Remove from Favorites
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <div>
+
+                <h2>No favorites yet</h2>
+
+                <p>Browse our catalog to find your next favorite book.</p>
+
+                <a href="{% url 'book_list' %}" class="btn">
+                    Browse Catalog
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
