@@ -1,39 +1,28 @@
-
-{% extends "base.html" %}
-
+{% extends 'base.html' %}
 {% block title %}Register | LibraryHub{% endblock %}
-
 {% block content %}
-
 <section class="auth-section">
-
-    <div class="auth-card">
-
-        <h1>Create an Account</h1>
-
-        <p class="auth-subtitle">
-            Join LibraryHub and discover your next favorite book.
-        </p>
-
+    <div class="auth-card register-card">
+        <span class="eyebrow">JOIN LIBRARYHUB</span>
+        <h1>Create Your Account</h1>
+        <p class="auth-subtitle">Discover new books, save favorites and track your borrowing history.</p>
         <form method="POST" class="auth-form">
-
             {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <button type="submit" class="btn auth-button">
-                Create Account
-            </button>
-
+            {{ form.non_field_errors }}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+            <div class="auth-fields">
+                {% for field in form.visible_fields %}
+                    <div class="auth-field field-{{ field.name }}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} (optional){% endif %}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                        {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn auth-button">Create Account</button>
         </form>
-
-        <p class="auth-footer">
-            Already have an account?
-            <a href="{% url 'login' %}">Log in</a>
-        </p>
-
+        <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
     </div>
-
 </section>
-
 {% endblock %}

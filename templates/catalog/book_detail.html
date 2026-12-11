@@ -139,11 +139,54 @@
 
             <div class="detail-actions">
 
-                <button class="btn" disabled>
+                
+{% if user.is_authenticated %}
 
-                    Check Out Book — Coming Soon
+    {% if user.is_employee %}
 
-                </button>
+        {% if book.is_available %}
+
+            <a href="{% url 'circulation:loan_list' %}"
+               class="btn">
+                Check Out Book
+            </a>
+
+        {% else %}
+
+            <button class="btn" disabled>
+                Currently Unavailable
+            </button>
+
+        {% endif %}
+
+    {% elif user.is_member %}
+
+        {% if book.is_available %}
+
+            <p class="checkout-notice">
+                This book is available for checkout.
+                Please visit a library employee to borrow it.
+            </p>
+
+        {% else %}
+
+            <button class="btn" disabled>
+                Currently Unavailable
+            </button>
+
+        {% endif %}
+
+    {% endif %}
+
+{% else %}
+
+    <a href="{% url 'login' %}?next={{ request.path|urlencode }}"
+       class="btn">
+        Log In to Get Started
+    </a>
+
+{% endif %}
+
 
                 {% if user.is_authenticated %}
 

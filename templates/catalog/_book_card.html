@@ -1,0 +1,27 @@
+<article class="book-card">
+    <a href="{% url 'book_detail' book.id %}" class="book-cover-link" aria-label="View {{ book.title }}">
+        {% if book.cover_image %}
+            <img src="{{ book.cover_image }}" alt="Cover of {{ book.title }}" class="book-cover" loading="lazy" onerror="this.hidden=true; this.style.display='none'; this.nextElementSibling.hidden=false; this.nextElementSibling.style.display='flex';">
+            <div class="cover-placeholder" hidden style="display:none">{{ book.title }}</div>
+        {% else %}
+            <div class="cover-placeholder">{{ book.title }}</div>
+        {% endif %}
+    </a>
+    <div class="book-info">
+        <span class="book-category">{{ book.category.name }}</span>
+        <h3><a href="{% url 'book_detail' book.id %}">{{ book.title }}</a></h3>
+        <p class="book-author">
+            {% for author in book.authors.all %}{{ author }}{% if not forloop.last %}, {% endif %}{% empty %}Author not listed{% endfor %}
+        </p>
+        {% if show_details %}
+            {% if book.description %}<p class="book-description">{{ book.description|truncatewords:20 }}</p>{% endif %}
+            <p class="book-isbn">ISBN: {{ book.isbn }}</p>
+        {% endif %}
+        {% if book.is_available %}
+            <span class="availability available">{{ book.available_copies }} of {{ book.total_copies }} available</span>
+        {% else %}
+            <span class="availability unavailable">Currently unavailable</span>
+        {% endif %}
+        <a href="{% url 'book_detail' book.id %}" class="book-detail-link">View book &rarr;</a>
+    </div>
+</article>
